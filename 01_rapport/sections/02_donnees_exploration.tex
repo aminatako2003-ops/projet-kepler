@@ -1,0 +1,41 @@
+\section{Données et exploration}
+
+\subsection{Source et description du jeu de données}
+Le fichier \texttt{cumulative.csv} contient 9\,564 observations et 50 colonnes. La variable cible utilisée dans le projet est \texttt{koi\_disposition}, avec les classes \texttt{CONFIRMED}, \texttt{CANDIDATE} et \texttt{FALSE POSITIVE}.
+
+% Compléter la provenance exacte du CSV, sa référence, sa licence et la signification des variables.
+% Décrire les familles de mesures numériques à partir du dictionnaire de données de la source.
+
+\subsection{Exploration et qualité des données}
+% Décrire les contrôles du notebook : dimensions, doublons, types, valeurs manquantes,
+% statistiques descriptives, déséquilibre de la cible et relations entre variables.
+% Les noms ci-dessous sont des propositions d'export : le notebook affiche les figures
+% mais ne fixe aucun nom de fichier ni ne les enregistre.
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/distribution_cible.png}{
+        \includegraphics[width=0.9\textwidth]{distribution_cible.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/distribution\_cible.png}.}}}
+    \caption{Répartition des classes de la variable \texttt{koi\_disposition} (figure à produire).}
+    \label{fig:distribution-cible}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/valeurs_manquantes.png}{
+        \includegraphics[width=0.9\textwidth]{valeurs_manquantes.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/valeurs\_manquantes.png}.}}}
+    \caption{Valeurs manquantes par variable (figure à produire si pertinente).}
+    \label{fig:valeurs-manquantes}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/distributions_par_classe.png}{
+        \includegraphics[width=0.9\textwidth]{distributions_par_classe.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/distributions\_par\_classe.png}.}}}
+    \caption{Distributions des variables sélectionnées selon la classe cible (figure à produire).}
+    \label{fig:distributions-par-classe}
+\end{figure}
+
+% Commenter les figures après leur vérification et renvoyer notamment à la figure~\ref{fig:distribution-cible}.

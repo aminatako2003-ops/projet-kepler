@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstloadlanguages{R}
+\usepackage{hyperref}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\geometry{margin=2.5cm}
+\lstset{basicstyle=\ttfamily\small,
+keywordstyle=\color{blue},
+commentstyle=\color{gray},stringstyle=\color{teal},numbers=left,
+frame=single,breaklines=true,showstringspaces=false,
+literate=
+        {é}{{\'e}}1
+        {è}{{\`e}}1
+        {ê}{{\^e}}1
+        {ë}{{\"e}}1
+        {à}{{\`a}}1
+        {â}{{\^a}}1
+        {ù}{{\`u}}1
+        {û}{{\^u}}1
+        {î}{{\^i}}1
+        {ï}{{\"i}}1
+        {ô}{{\^o}}1
+        {ç}{{\c{c}}}1
+        {É}{{\'E}}1
+        {À}{{\`A}}1
+        {Ê}{{\^E}}1
+        {Ô}{{\^O}}1
+}
+\title{Comparaison de modèles de classification des objets Kepler (KOI)}
+\author{Nour B, Aminata K et Elisa K}
+\date{Décembre 2026}
+
+
+\graphicspath{
+    {../03_resultats/}
+}
+
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\clearpage
+
+\input{sections/01_introduction}
+\input{sections/02_donnees_exploration}
+\input{sections/03_pretraitement}
+\input{sections/04_modelisation}
+\input{sections/06_discussion_conclusion}
+\input{sections/07_references}
+
+
+\newpage
+
+\addcontentsline{toc}{section}{Bibliographie}
+\bibliographystyle{plain}
+\bibliography{references}
+\newpage
+\appendix
+
+\end{document}

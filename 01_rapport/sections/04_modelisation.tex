@@ -1,0 +1,56 @@
+\section{Modélisation}
+
+Le notebook compare une forêt aléatoire (\textit{Random Forest}), un perceptron multicouche (\textit{MLP}) et un modèle \textit{Gradient Boosting}.
+
+\subsection{Optimisation des paramètres}
+La recherche des hyperparamètres est effectuée sur l'ensemble d'entraînement avec une validation croisée stratifiée à cinq plis. Le F1 macro est le critère de sélection ; l'accuracy est également calculée.
+
+\input{sections/04_optimisation_random_forest}
+\input{sections/04_optimisation_mlp}
+\input{sections/04_optimisation_gradient_boosting}
+
+\subsection{Prédiction et Interprétation}
+% Comparer les prédictions sur la partition de validation et commenter les résultats observés.
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/comparaison_validation.png}{
+        \includegraphics[width=0.9\textwidth]{comparaison_validation.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/comparaison\_validation.png}.}}}
+    \caption{Comparaison des prédictions des trois modèles sur la validation (figure à produire).}
+    \label{fig:comparaison-validation}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/erreurs_entrainement_validation.png}{
+        \includegraphics[width=0.9\textwidth]{erreurs_entrainement_validation.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/erreurs\_entrainement\_validation.png}.}}}
+    \caption{Taux d'erreur d'entraînement et de validation (figure à produire).}
+    \label{fig:erreurs-validation}
+\end{figure}
+
+\input{sections/04_prediction_random_forest}
+\input{sections/04_prediction_mlp}
+\input{sections/04_prediction_gradient_boosting}
+
+% Le meilleur modèle sur validation est évalué une seule fois sur le jeu de test.
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/matrice_confusion_test.png}{
+        \includegraphics[width=0.9\textwidth]{matrice_confusion_test.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/matrice\_confusion\_test.png}.}}}
+    \caption{Matrice de confusion du modèle retenu sur le test (figure à produire).}
+    \label{fig:matrice-confusion-test}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/effectifs_reels_predictions_test.png}{
+        \includegraphics[width=0.9\textwidth]{effectifs_reels_predictions_test.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/effectifs\_reels\_predictions\_test.png}.}}}
+    \caption{Effectifs réels et prédits par classe sur le test (figure à produire).}
+    \label{fig:effectifs-test}
+\end{figure}
+
+% Interpréter les figures~\ref{fig:matrice-confusion-test} et~\ref{fig:effectifs-test}
+% à partir des sorties réellement obtenues.

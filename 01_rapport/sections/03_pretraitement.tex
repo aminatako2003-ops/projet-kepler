@@ -1,0 +1,18 @@
+\section{Prétraitement}
+
+\subsection{Nettoyage et sélection des variables}
+Le script \texttt{pretraitement.py} retire les observations sans cible, les doublons et les colonnes exclues par la sélection commune. Les valeurs infinies des variables numériques sont remplacées par des valeurs manquantes. Les variables explicatives non numériques après sélection provoquent une erreur explicite.
+
+% Détailler et justifier les exclusions de colonnes à partir du script et des connaissances du jeu.
+% Préciser les limites de l'imputation et les vérifications de fuite d'information.
+
+\subsection{Partitions des données}
+Le script répartit les observations en ensembles d'entraînement, de validation et de test selon les proportions 70\,\%, 15\,\% et 15\,\%. Les partitions sont stratifiées sur la cible et utilisent l'état aléatoire 42.
+
+% Compléter les effectifs après exécution et vérifier qu'ils correspondent à la version du CSV utilisée.
+
+\subsection{Imputation et mise à l'échelle}
+Les pipelines imputent les valeurs manquantes par la médiane. Le pipeline du MLP standardise également les variables ; les pipelines des modèles à arbres n'ajoutent pas cette étape.
+
+% Vérifier que toutes les transformations sont ajustées uniquement sur les données d'entraînement,
+% y compris pendant la validation croisée.
