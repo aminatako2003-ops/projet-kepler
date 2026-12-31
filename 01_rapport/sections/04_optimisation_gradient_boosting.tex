@@ -3,3 +3,12 @@
 % Décrire la grille explorée et le meilleur résultat observé en validation croisée.
 % Le notebook considère n_estimators, learning_rate, max_depth,
 % min_samples_leaf et subsample.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/heatmap_gradient_boosting.png}{
+        \includegraphics[width=0.9\textwidth]{heatmap_gradient_boosting.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/heatmap\_gradient\_boosting.png}.}}}
+    \caption{Meilleur F1 macro moyen en validation croisée selon \texttt{max\_depth} et \texttt{min\_samples\_leaf}, maximisé sur \texttt{learning\_rate} et \texttt{subsample}.}
+    \label{fig:heatmap-gradient-boosting}
+\end{figure}
