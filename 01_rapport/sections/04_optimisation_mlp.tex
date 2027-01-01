@@ -1,52 +1,60 @@
 \subsubsection{Perceptron multicouche (MLP)}
-% Fichier de rédaction dédié à l'optimisation des paramètres du MLP.
-% Décrire la grille explorée et le meilleur résultat observé en validation croisée.
-% Le notebook considère hidden_layer_sizes, alpha et learning_rate_init.
-Dans cette partie, nous étudions un perceptron
-multicouche (MLP) afin de prédire le statut des
-objets observés par le télescope Kepler.
 
-Le modèle initial est composé d'une seule couche
-cachée de 100 neurones, avec la fonction d'activation
-ReLU et l'algorithme d'optimisation Adam. Le nombre
-maximal d'itérations est fixé à 500.
+Dans cette partie, nous étudions un perceptron multicouche
+(MLP) afin de prédire le statut des objets observés par
+le télescope Kepler.
+
+Le modèle initial est composé d'une seule couche cachée
+de 100 neurones, avec la fonction d'activation ReLU et
+l'algorithme d'optimisation Adam. Le nombre maximal
+d'itérations est fixé à 500.
+
+Après le prétraitement commun, nous disposons de
+28 variables explicatives et de trois ensembles de données :
+6 694 observations pour l'entraînement, 1 435 pour la
+validation et 1 435 pour le test.
 
 Les valeurs manquantes sont imputées par la médiane
 et les variables explicatives sont standardisées.
 Ces étapes sont intégrées dans un pipeline lors de
-la validation croisée afin d'éviter les fuites de
-données.
+la validation croisée afin d'éviter les fuites de données.
 
-L'objectif est d'optimiser les hyperparamètres du
-réseau afin d'améliorer sa capacité de généralisation
-et de limiter le surapprentissage. Les performances
-sont évaluées à l'aide du F1 macro, qui accorde la
-même importance à chacune des classes.
+L'objectif est d'optimiser les hyperparamètres du réseau
+afin d'améliorer sa capacité de généralisation et de
+limiter le surapprentissage. Les performances sont
+évaluées à l'aide du F1 macro, qui accorde la même
+importance à chacune des classes.
+
 
 \paragraph{Analyse de la fonction de perte}
 
-La figure~\ref{fig:perte-mlp} présente l'évolution
-de la fonction de perte au cours de l'entraînement
+La figure~\ref{fig:perte_mlp} présente l'évolution de
+la fonction de perte au cours de l'entraînement
 du modèle initial.
 
 La fonction de perte diminue rapidement lors des
 premières itérations, puis plus lentement.
 Cette évolution traduit une amélioration progressive
-des prédictions du réseau.
+du modèle au cours de l'entraînement.
 
-Cependant, le modèle atteint le nombre maximal
-de 500 itérations alors que la perte continue
-de diminuer légèrement. Cela suggère que la
-convergence n'est pas encore totalement atteinte.
+L'entraînement s'arrête après 320 itérations, avant
+d'atteindre le nombre maximal de 500 itérations.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \IfFileExists{../03_resultats/perte_mlp.png}{
-        \includegraphics[width=0.75\textwidth]{perte_mlp.png}
-    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/perte\_mlp.png}.}}}
+    \includegraphics[width=0.7\textwidth]
+    {../03_resultats/perte_mlp.png}
     \caption{Évolution de la fonction de perte du MLP.}
-    \label{fig:perte-mlp}
+    \label{fig:perte_mlp}
 \end{figure}
+
+Une validation croisée à cinq plis permet d'obtenir
+un F1 macro moyen de 0,8060 sur les plis d'entraînement
+et de 0,7099 sur les plis de validation.
+
+L'écart de 0,0961 entre ces deux scores indique
+un phénomène de surapprentissage.
+
 
 \paragraph{Influence du nombre de neurones}
 
@@ -59,26 +67,32 @@ Pour chaque architecture, nous calculons le F1 macro
 moyen en entraînement et en validation à l'aide
 d'une validation croisée à cinq plis.
 
-La figure~\ref{fig:f1-mlp-taille} montre qu'avec un
-seul neurone, le modèle présente un sous-apprentissage.
+La figure~\ref{fig:neurones_mlp} montre que, pour
+un faible nombre de neurones, les scores d'entraînement
+et de validation sont faibles. Le modèle présente
+alors un phénomène de sous-apprentissage.
 
 Lorsque le nombre de neurones augmente, le score
 d'entraînement progresse tandis que le score de
-validation finit par diminuer, ce qui traduit
-un phénomène de surapprentissage.
+validation atteint son maximum à 100 neurones.
+
+À 200 neurones, le score d'entraînement continue
+d'augmenter alors que le score de validation diminue,
+ce qui traduit un phénomène de surapprentissage.
 
 Parmi les architectures testées, le réseau à
-5 neurones offre le meilleur compromis et obtient
-le meilleur score de validation.
+100 neurones obtient donc le meilleur F1 macro
+en validation croisée.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \IfFileExists{../03_resultats/f1_mlp_taille_couche.png}{
-        \includegraphics[width=0.75\textwidth]{f1_mlp_taille_couche.png}
-    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/f1\_mlp\_taille\_couche.png}.}}}
-    \caption{F1 macro du MLP selon la taille de la couche cachée.}
-    \label{fig:f1-mlp-taille}
+    \includegraphics[width=0.7\textwidth]
+    {../03_resultats/f1_mlp_taille_couche.png}
+    \caption{F1 macro du MLP selon la taille de
+    la couche cachée.}
+    \label{fig:neurones_mlp}
 \end{figure}
+
 
 \paragraph{Influence de la régularisation L2}
 
@@ -89,114 +103,189 @@ en pénalisant les poids du réseau.
 Nous testons plusieurs valeurs de $\alpha$ :
 $0{,}0001$, $0{,}001$, $0{,}01$, $0{,}1$ et $1$.
 
-Sur la figure~\ref{fig:f1-mlp-regularisation},
-nous observons que l'écart entre les scores
-d'entraînement et de validation diminue lorsque
-$\alpha$ augmente.
+Sur la figure~\ref{fig:alpha_mlp}, nous observons
+que l'augmentation du coefficient de régularisation
+permet de réduire l'écart entre les scores
+d'entraînement et de validation.
 
-Le meilleur score de validation est obtenu pour
-$\alpha = 0{,}1$. Une régularisation trop forte
-semble en revanche limiter la capacité
-d'apprentissage du modèle.
+Le meilleur F1 macro en validation croisée est obtenu
+pour $\alpha = 0{,}1$, avec un score de 0,7121.
 
-\begin{figure}[H]
+Pour $\alpha = 1$, la régularisation devient trop
+importante et les performances diminuent.
+Le modèle présente alors des signes de sous-apprentissage.
+
+\begin{figure}[htbp]
     \centering
-    \IfFileExists{../03_resultats/f1_mlp_regularisation.png}{
-        \includegraphics[width=0.75\textwidth]{f1_mlp_regularisation.png}
-    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/f1\_mlp\_regularisation.png}.}}}
+    \includegraphics[width=0.7\textwidth]
+    {../03_resultats/f1_mlp_regularisation.png}
     \caption{F1 macro du MLP selon la régularisation L2.}
-    \label{fig:f1-mlp-regularisation}
+    \label{fig:alpha_mlp}
 \end{figure}
+
 
 \paragraph{Optimisation des hyperparamètres}
 
 Après avoir étudié séparément l'influence du nombre
 de neurones et de la régularisation L2, nous cherchons
 à optimiser plusieurs hyperparamètres simultanément
-à l'aide de GridSearchCV.
+à l'aide de \texttt{GridSearchCV}.
 
 Nous testons les valeurs suivantes :
+
 \begin{itemize}
-    \item Nombre de neurones : 1, 2, 3, 5, 10, 20, 50 et 100 ;
+    \item Nombre de neurones :
+    1, 2, 3, 5, 10, 20, 50 et 100 ;
+
     \item Coefficient de régularisation $\alpha$ :
     $0{,}0001$, $0{,}01$, $0{,}1$ et $0{,}3$ ;
+
     \item Taux d'apprentissage initial :
     $0{,}001$ et $0{,}003$.
 \end{itemize}
 
 Au total, 64 combinaisons sont évaluées par validation
-croisée à cinq plis. Nous retenons celle qui donne
-le meilleur F1 macro moyen en validation.
+croisée à cinq plis sur l'ensemble d'entraînement.
+Nous retenons celle qui donne le meilleur F1 macro
+moyen en validation croisée.
 
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
     \begin{tabular}{lcc}
         \hline
         & Modèle initial & Modèle optimisé \\
         \hline
-        Nombre de neurones & 100 & 10 \\
+        Nombre de neurones & 100 & 100 \\
         Alpha & 0,0001 & 0,1 \\
-        Taux d'apprentissage initial & 0,001 & 0,003 \\
-        \hline
-        F1 macro entraînement & 0,9468 & 0,8728 \\
-        F1 macro validation & 0,8374 & 0,8569 \\
-        Écart entraînement/validation & 0,1094 & 0,0159 \\
+        Taux d'apprentissage initial & 0,001 & 0,001 \\
+        F1 macro entraînement (CV) & 0,8060 & 0,7727 \\
+        F1 macro validation (CV) & 0,7099 & 0,7121 \\
+        Écart entraînement/validation & 0,0961 & 0,0606 \\
         \hline
     \end{tabular}
-    \caption{Comparaison du MLP avant et après optimisation.}
-    \label{tab:optimisation-mlp}
+    \caption{Comparaison du MLP avant et après
+    optimisation.}
+    \label{tab:optimisation_mlp}
 \end{table}
 
-Après optimisation, le F1 macro de validation passe
-de 0,8374 à 0,8569. Nous remarquons également que
-l'écart entre les scores d'entraînement et de validation
-diminue fortement. Le modèle présente donc moins de
-surapprentissage et généralise mieux.
+Après optimisation, le F1 macro en validation croisée
+passe de 0,7099 à 0,7121.
 
-Les réseaux à 5 et 10 neurones obtiennent des scores
-de validation très proches, respectivement de 0,8563
-et 0,8569. Contrairement à l'étude individuelle du
-nombre de neurones, GridSearchCV fait varier plusieurs
-hyperparamètres simultanément. Cela explique pourquoi
-nous retenons finalement le réseau à 10 neurones.
+L'amélioration du score de validation reste faible.
+Cependant, l'écart entre les scores d'entraînement
+et de validation passe de 0,0961 à 0,0606,
+soit une réduction d'environ 37\,\%.
 
-\paragraph{Évaluation finale du modèle}
+L'optimisation permet donc principalement de limiter
+le surapprentissage du modèle.
 
-Nous évaluons maintenant le modèle optimisé sur
-le jeu de test, qui n'a pas été utilisé lors
-de la recherche des hyperparamètres.
+Les réseaux à 50 et 100 neurones obtiennent des scores
+de validation croisée très proches, respectivement
+de 0,7085 et 0,7121.
 
-Nous obtenons un taux de bonne classification
-de 89,23\,\% et un F1 macro de 0,8573.
-Ce dernier est très proche du score obtenu en
-validation croisée (0,8569), ce qui suggère
-une bonne capacité de généralisation du modèle.
+Le réseau à 100 neurones est finalement retenu,
+ce qui confirme les résultats de l'étude individuelle
+du nombre de neurones.
 
-L'entraînement du modèle final s'arrête après
-107 époques, contre 500 pour le modèle initial.
+
+\paragraph{Évaluation sur le jeu de validation}
+
+Nous évaluons le modèle optimisé sur le jeu de
+validation, composé de 1 435 observations et
+indépendant des données utilisées lors de la
+recherche des hyperparamètres.
+
+Nous obtenons les résultats suivants :
+
+\begin{itemize}
+    \item Taux de bonne classification : 76,79\,\% ;
+    \item F1 macro : 0,7158 ;
+    \item Taux d'erreur : 23,21\,\%.
+\end{itemize}
+
+Le F1 macro obtenu est proche de celui mesuré
+en validation croisée (0,7121).
+
+Ces résultats permettent de comparer les performances
+du MLP à celles de la forêt aléatoire et du
+Gradient Boosting sur un même ensemble de données.
+
+
+\paragraph{Évaluation sur le jeu de test}
+
+Le modèle optimisé est également évalué sur le jeu
+de test, composé de 1 435 observations.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        Indicateur & Validation & Test \\
+        \hline
+        Taux de bonne classification
+        & 76,79\,\% & 77,35\,\% \\
+        F1 macro & 0,7158 & 0,7265 \\
+        Taux d'erreur & 23,21\,\% & 22,65\,\% \\
+        \hline
+    \end{tabular}
+    \caption{Performances du MLP optimisé sur les
+    jeux de validation et de test.}
+    \label{tab:resultats_mlp}
+\end{table}
+
+Les performances obtenues sur les deux ensembles
+sont proches. Cette observation suggère une capacité
+de généralisation relativement stable du modèle.
+
 
 \paragraph{Analyse de la matrice de confusion}
 
-Sur la figure~\ref{fig:confusion-mlp}, nous observons
+Sur la figure~\ref{fig:confusion_mlp}, nous observons
 que le modèle reconnaît particulièrement bien les
-faux positifs : 984 objets sur 1005 sont correctement
-classés.
+faux positifs : 673 objets sur 753 sont correctement
+classés, soit environ 89,4\,\%.
 
-En revanche, le modèle rencontre davantage de
-difficultés à distinguer les classes CANDIDATE
-et CONFIRMED. En effet, 78 candidats sont classés
-comme confirmés et 85 objets confirmés sont
-classés comme candidats.
+Le modèle identifie également correctement
+285 objets confirmés sur 344, soit environ 82,8\,\%.
 
-Les principales erreurs de classification
-concernent donc ces deux classes.
+En revanche, il rencontre davantage de difficultés
+à identifier les objets de la classe CANDIDATE :
 
-\begin{figure}[H]
+\begin{itemize}
+    \item 133 candidats sont classés comme faux positifs ;
+    \item 53 candidats sont classés comme confirmés ;
+    \item seulement 152 candidats sur 338 sont
+    correctement classés, soit environ 45\,\%.
+\end{itemize}
+
+La classe CANDIDATE est donc la plus difficile
+à prédire pour notre réseau de neurones.
+
+\begin{figure}[htbp]
     \centering
-    \IfFileExists{../03_resultats/mat_confusion_mlp.png}{
-        \includegraphics[width=0.7\textwidth]{mat_confusion_mlp.png}
-    }{\fbox{\parbox{0.82\textwidth}{\centering
-    Figure à ajouter.}}}
-    \caption{Matrice de confusion du MLP optimisé sur le jeu de test.}
-    \label{fig:confusion-mlp}
+    \includegraphics[width=0.7\textwidth]
+    {../03_resultats/mat_confusion_mlp.png}
+    \caption{Matrice de confusion du MLP optimisé
+    sur le jeu de test.}
+    \label{fig:confusion_mlp}
 \end{figure}
+
+
+\paragraph{Bilan}
+
+L'optimisation des hyperparamètres a principalement
+permis de réduire le surapprentissage du réseau.
+
+Le modèle final est composé d'une couche cachée
+de 100 neurones, avec un coefficient de régularisation
+de 0,1 et un taux d'apprentissage initial de 0,001.
+
+Il distingue efficacement les faux positifs et
+les objets confirmés, mais rencontre davantage de
+difficultés à identifier les candidats exoplanétaires.
+
+Enfin, certaines configurations testées atteignent
+le nombre maximal de 500 itérations sans satisfaire
+le critère de convergence. Une piste d'amélioration
+serait d'étudier l'influence du nombre maximal
+d'itérations sur les performances du réseau.
