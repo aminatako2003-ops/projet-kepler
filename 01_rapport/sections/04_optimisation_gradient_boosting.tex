@@ -1,14 +1,24 @@
 \subsubsection{Gradient Boosting}
-% Fichier de rédaction dédié à l'optimisation des paramètres de Gradient Boosting.
-% Décrire la grille explorée et le meilleur résultat observé en validation croisée.
-% Le notebook considère n_estimators, learning_rate, max_depth,
-% min_samples_leaf et subsample.
+
+La grille évalue les paramètres suivants :
+\begin{itemize}
+    \item \texttt{learning\_rate} (0.04, 0.05, 0.06) règle la contribution de chaque nouvel arbre ;
+    \item \texttt{max\_depth} (2, 3, 4) limite la profondeur des arbres ;
+    \item \texttt{min\_samples\_leaf} (5, 10, 15) fixe le nombre minimal d'observations dans une feuille ;
+    \item \texttt{subsample} (0.8, 1.0) détermine la fraction des observations utilisée pour chaque arbre ;
+    \item \texttt{n\_estimators}, fixé à 200, indique le nombre d'arbres successifs.
+\end{itemize}
+
+Le meilleur F1 macro moyen obtenu est \emph{à compléter}, avec les paramètres
+ \emph{à compléter}. La figure~\ref{fig:heatmap-gradient-boosting} présente
+  le meilleur score CV selon la profondeur et la taille des feuilles, maximisé
+   sur \texttt{learning\_rate} et \texttt{subsample}.
 
 \begin{figure}[H]
     \centering
     \IfFileExists{../03_resultats/heatmap_gradient_boosting.png}{
-        \includegraphics[width=0.9\textwidth]{heatmap_gradient_boosting.png}
-    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/heatmap\_gradient\_boosting.png}.}}}
-    \caption{Meilleur F1 macro moyen en validation croisée selon \texttt{max\_depth} et \texttt{min\_samples\_leaf}, maximisé sur \texttt{learning\_rate} et \texttt{subsample}.}
+        \includegraphics[width=0.5\textwidth]{heatmap_gradient_boosting.png}
+    }{\fbox{\parbox{0.7\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/heatmap\_gradient\_boosting.png}.}}}
+    \caption{Meilleur F1 macro en validation croisée selon la profondeur et la taille des feuilles.}
     \label{fig:heatmap-gradient-boosting}
 \end{figure}
