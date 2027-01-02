@@ -1,0 +1,62 @@
+\section{Prétraitement}
+
+\subsection{Nettoyage et sélection des variables}
+Le script \texttt{pretraitement.py} retire les observations sans cible, les doublons évalués sur toutes les colonnes hors \texttt{rowid} (aucune ligne supprimée sur la version actuelle de \texttt{cumulative.csv}) et les colonnes exclues par la sélection commune. Les valeurs infinies des variables numériques sont remplacées par des valeurs manquantes (\texttt{NaN}), et la présence éventuelle de variables explicatives non numériques après sélection déclenche une erreur explicite (\texttt{ValueError}).
+
+Au total, 21 colonnes explicatives sont écartées en plus de la cible \texttt{koi\_disposition} (tableau~\ref{tab:exclusions-variables}), ce qui laisse exactement \textbf{28 variables explicatives numériques} communes aux trois modèles.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{p{3.6cm} p{5.0cm} p{4.4cm}}
+        \hline
+        \textbf{Catégorie} & \textbf{Colonnes exclues} & \textbf{Justification} \\
+        \hline
+        Colonnes vides (2) & \texttt{koi\_teq\_err1}, \texttt{koi\_teq\_err2} & 100\,\% de valeurs manquantes (détection dynamique). \\
+        Identifiants (3) & \texttt{rowid}, \texttt{kepid}, \texttt{kepoi\_name} & Risque de mémorisation des lignes, étoiles ou entrées du catalogue. \\
+        Fuites d'information (7) & \texttt{kepler\_name}, \texttt{koi\_pdisposition}, \texttt{koi\_score}, \texttt{koi\_fpflag\_nt}, \texttt{koi\_fpflag\_ss}, \texttt{koi\_fpflag\_co}, \texttt{koi\_fpflag\_ec} & Révèlent directement ou indirectement une décision de classification déjà prise. \\
+        Métadonnées et variables peu informatives (5) & \texttt{koi\_tce\_delivname}, \texttt{ra}, \texttt{dec}, \texttt{koi\_time0bk}, \texttt{koi\_tce\_plnt\_num} & Effets de livraison de catalogue, de sélection spatiale, date de référence ou rang de détection non intrinsèque. \\
+        Redondance parfaite (4) & \texttt{koi\_depth\_err2}, \texttt{koi\_time0bk\_err2}, \texttt{koi\_period\_err2}, \texttt{koi\_duration\_err2} & Bornes d'erreur parfaitement corrélées ($|r| = 1{,}000$) à leur borne symétrique \texttt{\_err1} conservée. \\
+        \hline
+    \end{tabular}
+    \caption{Récapitulatif des 21 colonnes explicatives retirées par \texttt{pretraitement.py}.}
+    \label{tab:exclusions-variables}
+\end{table}
+
+Les 28 variables retenues regroupent les grandeurs orbitales et de transit (\texttt{koi\_period}, \texttt{koi\_period\_err1}, \texttt{koi\_time0bk\_err1}, \texttt{koi\_impact}, \texttt{koi\_impact\_err1}, \texttt{koi\_impact\_err2}, \texttt{koi\_duration}, \texttt{koi\_duration\_err1}, \texttt{koi\_depth}, \texttt{koi\_depth\_err1}), les grandeurs planétaires et de signal (\texttt{koi\_prad}, \texttt{koi\_prad\_err1}, \texttt{koi\_prad\_err2}, \texttt{koi\_teq}, \texttt{koi\_insol}, \texttt{koi\_insol\_err1}, \texttt{koi\_insol\_err2}, \texttt{koi\_model\_snr}) et les caractéristiques stellaires ou photométriques (\texttt{koi\_steff}, \texttt{koi\_steff\_err1}, \texttt{koi\_steff\_err2}, \texttt{koi\_slogg}, \texttt{koi\_slogg\_err1}, \texttt{koi\_slogg\_err2}, \texttt{koi\_srad}, \texttt{koi\_srad\_err1}, \texttt{koi\_srad\_err2}, \texttt{koi\_kepmag}).
+
+\paragraph{Vérifications de fuite et limites.}
+L'exclusion des sept variables de fuite garantit que les modèles apprennent à partir de mesures physiques et de leurs incertitudes. Deux limites méthodologiques méritent toutefois d'être signalées :
+\begin{itemize}
+    \item Les variables d'incertitude conservées conservent un taux de valeurs manquantes légèrement différencié selon la classe (de 0,0\,\% chez \texttt{CONFIRMED} à 7,9\,\% chez \texttt{FALSE POSITIVE}). Aucun indicateur binaire de valeur manquante n'étant ajouté lors de l'imputation, le modèle ne reçoit pas explicitement ce motif, mais l'imputation par une valeur constante (la médiane) peut malgré tout introduire un léger artefact et réduire la variance sur les variables concernées tout en ignorant les corrélations inter-variables.
+    \item Plusieurs paires encore fortement corrélées (\texttt{koi\_prad}/\texttt{koi\_prad\_err2} à 0,988, \texttt{koi\_insol}/\texttt{koi\_insol\_err2} à 0,967 et \texttt{koi\_insol}/\texttt{koi\_insol\_err1} à 0,905) ont été conservées. De plus, le découpage stratifié classique ne groupe pas les observations par étoile hôte (\texttt{kepid}) : deux objets appartenant au même système stellaire peuvent ainsi être répartis entre entraînement et évaluation tout en partageant des paramètres stellaires identiques.
+\end{itemize}
+
+\subsection{Partitions des données}
+Le script répartit les 9\,564 observations en ensembles d'entraînement, de validation et de test selon les proportions 70\,\%, 15\,\% et 15\,\%, via deux appels successifs à \texttt{train\_test\_split} (\texttt{test\_size=0.30} puis \texttt{test\_size=0.50} sur le sous-ensemble restant). Les deux découpages sont stratifiés sur la cible et utilisent l'état aléatoire \texttt{random\_state=42}. Les effectifs et proportions obtenus sont présentés dans le tableau~\ref{tab:partitions-donnees}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l r c c c}
+        \hline
+        \textbf{Partition} & \textbf{Observations} & \texttt{FALSE POSITIVE} & \texttt{CONFIRMED} & \texttt{CANDIDATE} \\
+        \hline
+        Entraînement (70\,\%) & 6\,694 & 0,525 & 0,240 & 0,235 \\
+        Validation (15\,\%) & 1\,435 & 0,525 & 0,240 & 0,235 \\
+        Test (15\,\%) & 1\,435 & 0,525 & 0,240 & 0,236 \\
+        \hline
+        \textbf{Total} & \textbf{9\,564} & 0,525 & 0,240 & 0,235 \\
+        \hline
+    \end{tabular}
+    \caption{Effectifs et proportions des classes sur les trois partitions stratifiées (valeurs arrondies au millième).}
+    \label{tab:partitions-donnees}
+\end{table}
+
+\subsection{Imputation et mise à l'échelle}
+Les valeurs manquantes des variables explicatives ne sont pas imputées dans \texttt{pretraitement.py} : elles sont conservées (7\,541 valeurs manquantes dans \texttt{X\_train}) afin d'être traitées à l'intérieur du \texttt{Pipeline} scikit-learn propre à chaque modèle. Chaque pipeline applique une imputation par la médiane (\texttt{SimpleImputer(strategy="median")}), moins sensible aux valeurs extrêmes observées lors de l'exploration que la moyenne.
+
+Seul le pipeline du réseau de neurones MLP ajoute ensuite une étape de standardisation (\texttt{StandardScaler}), les modèles à base d'arbres (Random Forest et Gradient Boosting) étant invariants aux transformations monotones d'échelle. Cette architecture en pipeline garantit que la médiane d'imputation ainsi que la moyenne et l'écart-type de standardisation sont ajustés exclusivement sur les données d'entraînement — y compris indépendamment sur chaque pli d'entraînement lors de la validation croisée à 5 plis — empêchant toute fuite statistique vers les plis de validation internes, le jeu de validation ou le jeu de test. On note enfin qu'une simple standardisation linéaire demeure sensible aux queues de distribution très asymétriques relevées sur des variables telles que \texttt{koi\_period} ou \texttt{koi\_insol}, ce qui peut limiter les performances du MLP comparativement à une transformation non linéaire (par exemple de type Yeo-Johnson).
+
+
+
+
