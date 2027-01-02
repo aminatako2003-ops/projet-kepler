@@ -1,13 +1,57 @@
+
 \subsubsection{Forêt aléatoire (Random Forest)}
-% Fichier de rédaction dédié à l'optimisation des paramètres de la forêt aléatoire.
-% Décrire la grille explorée et le meilleur résultat observé en validation croisée.
-% Le notebook considère notamment n_estimators, max_depth et min_samples_leaf.
+
+Ce premier modèle associe une imputation par la médiane à une 
+forêt aléatoire\texttt{RandomForest}\allowbreak\texttt{Classifier}. Comme 
+\texttt{GridSearchCV} gère déjà le parallélisme, chaque forêt tourne 
+sur un seul cœur (\texttt{n\_jobs=1}) pour éviter de lancer plusieurs 
+traitements parallèles en même temps.
+
+Les hyperparamètres sont réglés uniquement sur le jeu d'entraînement, par validation 
+croisée à 5 plis. Nous retenons la meilleure configuration selon le F1 macro, tout en 
+suivant l'exactitude en parallèle. Le tableau~\ref{tab:grille-rf} résume la grille 
+testée, soit 12 combinaisons évaluées pour un total de 60 entraînements.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{10pt}
+    \begin{tabular}{l l l}
+        \toprule
+        \textbf{Hyperparamètre} & \textbf{Valeurs testées} & \textbf{Meilleure valeur} \\
+        \midrule
+        \texttt{n\_estimators} & 10, 50 & 50 \\
+        \texttt{max\_depth} & 20, \texttt{None} & \texttt{None} \\
+        \texttt{min\_samples\_leaf} & 1, 5, 10 & 1 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Hyperparamètres testés et retenus pour la forêt aléatoire.}
+    \label{tab:grille-rf}
+\end{table}
+
+C'est la configuration la plus souple qui l'emporte : 50 arbres sans limite de profondeur et avec une seule observation minimum par feuille. Elle atteint un F1 macro moyen de 0,7084 en validation croisée, pour une exactitude de 0,7626. Sur les plis d'entraînement, l'exactitude grimpe en revanche à 0,9996. Cet écart important traduit du surapprentissage.
+
+\textbf{Effet de \texttt{max\_depth} sur l'erreur.}
+Pour mieux voir à partir de quand ce surapprentissage s'installe, nous comparons le taux d'erreur sur l'entraînement et sur la validation en faisant varier \texttt{max\_depth} (2, 4, 6, 10, 15, 25 et \texttt{None}), sans toucher au jeu de test. Cette fois, la forêt compte 100 arbres et l'imputation par la médiane reste ajustée uniquement sur \texttt{X\_train} (figure~\ref{fig:erreur-profondeur}).
 
 \begin{figure}[H]
     \centering
-    \IfFileExists{../03_resultats/erreur_profondeur_random_forest.png}{
-        \includegraphics[width=0.5\textwidth]{erreur_profondeur_random_forest.png}
-    }{\fbox{\parbox{0.5\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/erreur\_profondeur\_random\_forest.png}.}}}
-    \caption{Évolution de l'erreur selon la profondeur de la forêt aléatoire (figure à produire).}
+    \IfFileExists{maxdepth_erreur.png}{
+        \includegraphics[width=0.5\textwidth]{maxdepth_erreur.png}
+    }{\fbox{\parbox{0.5\textwidth}{\centering  \texttt{maxdepth\_erreur.png}.}}}
+    \caption{Évolution du taux d'erreur en fonction de \texttt{max\_depth} (100 arbres).}
     \label{fig:erreur-profondeur}
 \end{figure}
+
+Sur la figure~\ref{fig:erreur-profondeur}, à faible profondeur 
+(2 et 4), les deux courbes se confondent à un niveau d'erreur encore
+ élevé (environ 0,34 puis 0,30). À ce stade, les arbres sont trop 
+ limités pour bien apprendre les données, ce qui explique qu'ils se 
+ trompent presque autant sur l'entraînement que sur la validation.
+  L'écart commence ensuite à se creuser dès \texttt{max\_depth=6} et
+   devient très marqué à 10 (environ 0,12 contre 0,23), puis à 15, où 
+   l'erreur d'entraînement passe sous les 0,03 tandis que celle de 
+   validation reste autour de 0,23. À partir de 25 et sans limite
+    (\texttt{None}), l'erreur d'entraînement tombe à 0,00 alors que 
+    l'erreur de validation ne baisse presque plus (environ 0,22). 
+    Au-delà de 10 niveaux, augmenter la profondeur fait donc surtout baisser l'erreur d'entraînement sans vraiment améliorer les performances en validation.

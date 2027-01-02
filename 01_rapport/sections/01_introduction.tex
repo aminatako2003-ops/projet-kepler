@@ -1,8 +1,35 @@
 \section{Introduction}
 
-% Présenter le contexte de la détection et de la validation des objets Kepler.
-% Préciser la question étudiée et les objectifs du projet, sans anticiper les résultats.
-\subsection{Contexte}
+La mission \emph{Kepler}, lancée par la NASA en 2009, a observé en continu
+une vaste région de la Voie lactée afin de rechercher des planètes situées
+au-delà du système solaire. Son principe repose sur la méthode des transits :
+une diminution périodique et brève de la luminosité d'une étoile peut indiquer
+le passage d'une planète devant cette étoile \cite{kepler-mission-info}.
+Pour chaque candidat détecté,
+le télescope fournit plusieurs mesures photométriques, orbitales et stellaires,
+ainsi que les marges d'incertitude associées \cite{koi-table-columns}.
 
-\subsection{Objectifs et organisation du rapport}
-% Annoncer la comparaison de Random Forest, MLP et Gradient Boosting décrite dans le notebook.
+Ces diminutions de luminosité ne proviennent pas toutes d'une planète. Elles
+peuvent notamment résulter d'éclipses stellaires, de bruits instrumentaux ou
+d'objets situés à proximité de l'étoile observée. La validation des observations
+nécessite donc une étape de classification entre les objets confirmés comme
+exoplanètes, les candidats encore à confirmer et les faux positifs
+\cite{kepler-false-positive}.
+
+Dans ce projet, nous étudions la classification des \emph{Kepler Objects of
+Interest} (KOI) à partir du jeu de données \texttt{cumulative.csv}. La variable
+cible est \texttt{koi\_disposition}, dont les trois modalités sont
+\texttt{CONFIRMED}, \texttt{CANDIDATE} et \texttt{FALSE POSITIVE}. Les mesures
+des transits et des étoiles constituent les variables explicatives
+\cite{koi-table-columns}. La question principale est de déterminer dans quelle
+mesure des méthodes d'apprentissage
+statistiques peuvent reproduire cette classification à partir de
+ces données.
+
+Pour répondre à cette question, nous comparons trois familles de modèles :
+Random Forest, réseau de neurones multicouche (MLP) et Gradient Boosting.
+Nous préparons un jeu de données commun, avec des partitions distinctes
+d'entraînement, de validation et de test, puis nous ajustons et optimisons
+chaque modèle. Les performances sont ensuite comparées par plusieurs mesures
+adaptées à la classification multiclasse, afin de tenir compte du déséquilibre
+entre les classes et des erreurs propres à chacune d'elles.

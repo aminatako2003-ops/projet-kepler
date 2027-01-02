@@ -5,7 +5,8 @@ Forest}), un perceptron multicouche (\textit{MLP}) et un modèle
 \textit{Gradient Boosting}. Les hyperparamètres sont optimisés sur l'ensemble
 d'entraînement par validation croisée stratifiée à cinq plis. Le F1 macro est
 le critère de sélection ; l'accuracy est également calculée. Les paramètres
-étudiés sont décrits dans les sous-sections d'optimisation.
+étudiés sont décrits dans les sous-sections d'optimisation, suivies d'une évaluation
+sur le jeu de validation après selection des meilleurs paramètres.
 
 \subsection{Optimisation des paramètres}
 
@@ -14,7 +15,7 @@ le critère de sélection ; l'accuracy est également calculée. Les paramètres
 \input{sections/04_optimisation_gradient_boosting}
 
 \subsection{Comparaison sur jeu de validation}
-Le modèle ayant obtenu le meilleur F1 macro sur la validation est retenu :
+Nous retenons le modèle ayant obtenu le meilleur F1 macro sur la validation :
 \emph{modèle à compléter}. Il est ensuite évalué une seule fois sur le jeu de
 test ; les résultats sont à compléter. La comparaison des modèles et les
 figures ci-dessous servent à décrire leurs performances et les erreurs par
@@ -38,6 +39,16 @@ classe.
         }
     }
 }
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/courbes_roc_validation.png}{
+        \includegraphics[width=0.5\textwidth]{courbes_roc_validation.png}
+    }{\fbox{\parbox{0.5\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/courbes\_roc\_validation.png}.}}}
+    \caption{Courbes ROC one-vs-rest des trois modèles sur l'ensemble de validation.}
+    \label{fig:roc-validation}
+\end{figure}
+
 \begin{figure}[H]
     \centering
     \IfFileExists{../03_resultats/comparaison_validation.png}{
@@ -79,3 +90,12 @@ classe.
 La matrice de confusion et les effectifs réels et prédits permettront de
 préciser les classes les plus souvent confondues : \emph{à compléter à partir
 des résultats du test}.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../03_resultats/courbes_roc_test.png}{
+        \includegraphics[width=0.9\textwidth]{courbes_roc_test.png}
+    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/courbes\_roc\_test.png}.}}}
+    \caption{Courbes ROC one-vs-rest du modèle retenu sur l'ensemble de test.}
+    \label{fig:roc-test}
+\end{figure}

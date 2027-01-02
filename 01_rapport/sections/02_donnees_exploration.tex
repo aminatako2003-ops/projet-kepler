@@ -1,48 +1,128 @@
+
+
 \section{Données et exploration}
 
 \subsection{Source et description du jeu de données}
-Le fichier \texttt{cumulative.csv} contient 9\,564 observations et 50 colonnes. La variable cible utilisée dans le projet est \texttt{koi\_disposition}, avec les classes \texttt{CONFIRMED}, \texttt{CANDIDATE} et \texttt{FALSE POSITIVE}.
+Le fichier \texttt{cumulative.csv}, issu du jeu de données 
+\emph{Kepler Exoplanet Search Results} (NASA) disponible sur
+ Kaggle \footnote{\url{https://www.kaggle.com/datasets/nasa/kepler-exoplanet-search-results}},
+  contient 9\,564 observations et 
+ 50 colonnes. La variable cible utilisée dans le projet est 
+ \texttt{koi\_disposition}, qui répartit les observations en trois 
+ classes : \texttt{CONFIRMED}, \texttt{CANDIDATE} et 
+ \texttt{FALSE POSITIVE}.
 
-% Compléter la provenance exacte du CSV, sa référence, sa licence et la signification des variables.
-% Décrire les familles de mesures numériques à partir du dictionnaire de données de la source.
+Sur ces 50 colonnes, 45 sont numériques et 5 contiennent du texte 
+(la cible \texttt{koi\_disposition}, ainsi que \texttt{kepoi\_name},
+ \texttt{kepler\_name}, \texttt{koi\_pdisposition} et 
+ \texttt{koi\_tce\_delivname}). On y trouve des identifiants et 
+ informations de catalogue, des indicateurs liés à une classification 
+ déjà existante, des valeurs mesurées et les colonnes d'erreur 
+ associées.
 
 \subsection{Exploration et qualité des données}
-% Décrire les contrôles du notebook : dimensions, doublons, types, valeurs manquantes,
-% statistiques descriptives, déséquilibre de la cible et relations entre variables.
-% Les noms ci-dessous sont des propositions d'export : le notebook affiche les figures
-% mais ne fixe aucun nom de fichier ni ne les enregistre.
+Avant de préparer les données pour les modèles, une première 
+exploration permet de vérifier leur contenu et de repérer les points
+ qui guideront le prétraitement. Les contrôles de base montrent que le
+  fichier ne contient ni valeur cible manquante ni doublon calculé sur
+   toutes les colonnes hors \texttt{rowid}.
+
+\bigskip
+
+\textbf{Répartition des classes.}
+La cible n'est pas équilibrée : \texttt{FALSE POSITIVE} regroupe un peu plus de la
+ moitié des observations (52,5\,\%), tandis que \texttt{CONFIRMED} (24,0\,\%) et 
+ \texttt{CANDIDATE} (23,5\,\%) représentent chacune un peu moins d'un quart du jeu 
+ de données (tableau~\ref{tab:repartition-cible} et 
+ figure~\ref{fig:distribution-cible}). Nous conservons donc ces mêmes proportions 
+ lors du découpage afin de garder des partitions représentatives et  ne nous 
+ limitons pas à l'exactitude globale pour évaluer les modèles.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{12pt}
+    \begin{tabular}{l r c}
+        \toprule
+        \textbf{Classe} & \textbf{Effectif} & \textbf{Proportion} \\
+        \midrule
+        \texttt{FALSE POSITIVE} & 5\,023 & 52,5\,\% \\
+        \texttt{CONFIRMED} & 2\,293 & 24,0\,\% \\
+        \texttt{CANDIDATE} & 2\,248 & 23,5\,\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Répartition des classes de la variable cible \texttt{koi\_disposition}}
+    \label{tab:repartition-cible}
+\end{table}
+
 \begin{figure}[H]
     \centering
-    \IfFileExists{../03_resultats/distribution_cible.png}{
-        \includegraphics[width=0.9\textwidth]{distribution_cible.png}
-    }{\fbox{\parbox{0.5\textwidth}{
-        \centering Figure à ajouter dans
-        \texttt{03\_resultats/distribution\_cible.png}.
-    }}}
-    \caption{Répartition des classes de la variable
-    \texttt{koi\_disposition}.}
+    \includegraphics[width=0.6\textwidth]{distribution_cible.png}
+    \caption{Répartition des classes de la variable \texttt{koi\_disposition}.}
     \label{fig:distribution-cible}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \IfFileExists{../03_resultats/valeurs_manquantes.png}{
-        \includegraphics[width=0.9\textwidth]{valeurs_manquantes.png}
-    }{\fbox{\parbox{0.82\textwidth}{
-        \centering Figure à ajouter dans
-        \texttt{03\_resultats/valeurs\_manquantes.png}.
-    }}}
-    \caption{Valeurs manquantes par variable.}
-    \label{fig:valeurs-manquantes}
-\end{figure}
+\bigskip
+
+\textbf{Valeurs manquantes.}
+Deux colonnes sont entièrement vides: \texttt{koi\_teq\_err1} et
+ \texttt{koi\_teq\_err2}. Par ailleurs, dans plusieurs autres colonnes d'erreur, 
+ la proportion de valeurs manquantes varie selon la classe : 0,0\,\% pour
+  \texttt{CONFIRMED}, entre 3,2\,\% et 3,4\,\% pour \texttt{CANDIDATE}, et entre
+   7,5\,\% et 7,9\,\% pour \texttt{FALSE POSITIVE}. 
+La figure~\ref{fig:valeurs-manquantes} présente le pourcentage global de valeurs
+ manquantes 
 
 \begin{figure}[H]
     \centering
-    \IfFileExists{../03_resultats/distributions_par_classe.png}{
-        \includegraphics[width=0.9\textwidth]{distributions_par_classe.png}
-    }{\fbox{\parbox{0.82\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/distributions\_par\_classe.png}.}}}
-    \caption{Distributions des variables sélectionnées selon la classe cible .}
+    \includegraphics[width=0.9\textwidth]{nanparcible.png}
+    \caption{Pourcentage global de valeurs manquantes }
+    \label{fig:valeurs-manquantes}
+
+\end{figure}
+
+
+On y voit que \texttt{koi\_teq\_err1} et \texttt{koi\_teq\_err2} sont vides à 
+100\,\%, suivies de deux colonnes qui seront retirées car elles révèlent la classe
+ (\texttt{kepler\_name} à un peu plus de 75\,\% et \texttt{koi\_score} autour de 
+ 16\,\%). Les autres variables du classement se situent toutes autour de 4 à 5\,\% 
+ de valeurs manquantes sur l'ensemble du jeu de données.
+ 
+\bigskip
+\textbf{Statistiques descriptives et distributions.}
+Les variables numériques ont des ordres de grandeur très différents, et certaines 
+distributions sont très asymétriques, comme \texttt{koi\_period} ou 
+\texttt{koi\_insol}. Les colonnes \texttt{\_err1} et \texttt{\_err2} correspondent 
+aux marges d'erreur positive et négative autour des mesures. Par exemple, 
+\texttt{koi\_prad} a une médiane de 2,39, contre 0,52 pour \texttt{koi\_prad\_err1} 
+et $-0{,}30$ pour \texttt{koi\_prad\_err2}. 
+La figure~\ref{fig:distributions-par-classe} compare les distributions de six 
+variables selon la classe cible.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{distributions.png}
+    \caption{Distributions de six variables numériques selon la classe cible.}
     \label{fig:distributions-par-classe}
 \end{figure}
 
-% Commenter les figures après leur vérification et renvoyer notamment à la figure~\ref{fig:distribution-cible}.
+Sur la figure~\ref{fig:distributions-par-classe}, les variables \texttt{koi\_depth},
+ \texttt{koi\_prad} et \texttt{koi\_model\_snr} séparent assez nettement les 
+ \texttt{FALSE POSITIVE}, qui présentent des valeurs beaucoup plus étendues vers le
+  haut que les deux autres classes. À l'inverse, \texttt{koi\_period}, 
+  \texttt{koi\_duration} et \texttt{koi\_steff} se recoupent davantage entre les 
+  trois classes.
+
+\bigskip
+\textbf{Relations entre variables.}
+L'étude des corrélations fait ressortir deux situations différentes. D'abord, 
+quatre paires de bornes d'erreur sont parfaitement corrélées ($|r| = 1{,}000$) : 
+\texttt{koi\_depth\_err2}, \texttt{koi\_time0bk\_err2}, \texttt{koi\_period\_err2} 
+et \texttt{koi\_duration\_err2} répètent exactement l'information de la colonne 
+\texttt{\_err1} correspondante. Ensuite, quelques paires entre une mesure et sa marge
+ d'erreur restent très corrélées sans être des doublons exacts : \texttt{koi\_prad} 
+ et \texttt{koi\_prad\_err2} (0,988), ainsi que \texttt{koi\_insol} avec 
+ \texttt{koi\_insol\_err2} (0,967) et \texttt{koi\_insol\_err1} (0,905). Ces 
+ constats, ajoutés à la présence de colonnes révélant déjà une classification, 
+ expliquent les retraits effectués dans la section suivante.

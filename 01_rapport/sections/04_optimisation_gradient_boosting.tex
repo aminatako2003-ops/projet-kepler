@@ -2,15 +2,24 @@
 
 La grille évalue les paramètres suivants :
 \begin{itemize}
-    \item \texttt{learning\_rate} (0.04, 0.05, 0.06) règle la contribution de chaque nouvel arbre ;
+    \item \texttt{learning\_rate} (0.05, 0.06) règle la contribution de chaque nouvel arbre ;
     \item \texttt{max\_depth} (2, 3, 4) limite la profondeur des arbres ;
     \item \texttt{min\_samples\_leaf} (5, 10, 15) fixe le nombre minimal d'observations dans une feuille ;
     \item \texttt{subsample} (0.8, 1.0) détermine la fraction des observations utilisée pour chaque arbre ;
     \item \texttt{n\_estimators}, fixé à 200, indique le nombre d'arbres successifs.
 \end{itemize}
 
-Le meilleur F1 macro moyen obtenu est \emph{à compléter}, avec les paramètres
- \emph{à compléter}. La figure~\ref{fig:heatmap-gradient-boosting} présente
+\bigskip
+Le meilleur F1 macro moyen obtenu est \emph{0.7197}, avec les paramètres suivants:
+\texttt{learning\_rate} = 0.05,
+ \texttt{max\_depth} = 3,
+  \texttt{min\_samples\_leaf} = 10,
+   \texttt{subsample} = 0.8.
+
+\bigskip
+L'accuracy moyen associé à ces paramètres est de \emph{0.7197}.
+\bigskip
+ La figure~\ref{fig:heatmap-gradient-boosting} présente
   le meilleur score CV selon la profondeur et la taille des feuilles, maximisé
    sur \texttt{learning\_rate} et \texttt{subsample}.
 
@@ -22,3 +31,33 @@ Le meilleur F1 macro moyen obtenu est \emph{à compléter}, avec les paramètres
     \caption{Meilleur F1 macro en validation croisée selon la profondeur et la taille des feuilles.}
     \label{fig:heatmap-gradient-boosting}
 \end{figure}
+
+Les scores de validation croisée sont relativement proches, 
+de $0,710$ à $0,720$. Le meilleur score est obtenu pour $\texttt{max\_depth}=3$
+ et $\texttt{min\_samples\_leaf}=10$, mais l'écart avec plusieurs autres 
+ combinaisons reste faible. La profondeur 2 donne ici des scores 
+ légèrement inférieurs, tandis que les profondeurs 3 et 4 produisent des 
+ résultats comparables. Ces résultats suggèrent un optimum dans la grille 
+ testée, sans permettre à eux seuls de conclure à un surapprentissage pour
+  les arbres plus complexes.
+
+
+  Le modèle final est entraîné sur l'ensemble des données 
+  d'entraînement avec les paramètres optimaux trouvés. 
+  Il est ensuite évalué sur l'ensemble de validation, donnant un F1 
+  macro de \emph{0.7378 } et une accuracy de \emph{0.7805}. L'erreur 
+  d'approximation mesurée par l'accuracy sur train est de
+   \emph{ 0.8255}, elle est légèrement supérieure à celle sur
+   validation, mais ne suggère pas un surapprentissage significatif. 
+   
+
+   voici la matrice de confusion obtenue sur l'ensemble de validation
+
+   \begin{figure}[H]
+       \centering
+       \IfFileExists{../03_resultats/matrice_confusion_validation_gradient_boosting.png}{
+           \includegraphics[width=0.5\textwidth]{matrice_confusion_validation_gradient_boosting.png}
+       }{\fbox{\parbox{0.5\textwidth}{\centering Figure à ajouter dans \texttt{03\_resultats/matrice\_confusion\_validation\_gradient\_boosting.png}.}}}
+       \caption{Matrice de confusion du modèle Gradient Boosting sur l'ensemble de validation.}
+       \label{fig:matrice-confusion-validation-gradient-boosting}
+   \end{figure}
